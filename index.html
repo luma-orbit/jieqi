@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>中国象棋 · 揭棋 — Luma Orbit</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <h1>中国象棋 · 揭棋</h1>
+        <span class="tag">新中式木纹 · 零依赖</span>
+      </div>
+      <div class="top-links">
+        <button id="btn-sound" type="button">音效：开</button>
+        <button id="btn-rules" type="button">规则说明</button>
+        <a class="btn-link" href="/">← Luma Orbit</a>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="board-area" aria-label="揭棋棋盘与吃子区">
+        <div class="capture-tray black-tray">
+          <div class="tray-label">
+            <span>黑方所吃</span>
+            <span id="tray-count-black" class="tray-count">0</span>
+          </div>
+          <div id="cap-black" class="tray-pieces" aria-label="黑方吃掉的红棋"></div>
+        </div>
+
+        <div class="board-card">
+          <div class="board-wrap">
+            <svg id="board-svg" viewBox="0 0 540 600" role="img" aria-label="九路十行象棋揭棋棋盘"></svg>
+            <div id="check-toast" class="check-toast" aria-live="polite">将军！</div>
+          </div>
+        </div>
+
+        <div class="capture-tray red-tray">
+          <div class="tray-label">
+            <span>红方所吃</span>
+            <span id="tray-count-red" class="tray-count">0</span>
+          </div>
+          <div id="cap-red" class="tray-pieces" aria-label="红方吃掉的黑棋"></div>
+        </div>
+      </section>
+
+      <aside class="side-panel">
+        <div class="card">
+          <div class="status-header">
+            <div class="turn-badge">
+              <span id="turn-dot" class="turn-dot"></span>
+              <span id="turn-text">红方行棋</span>
+            </div>
+            <span id="move-counter" class="move-counter">第 0 手</span>
+          </div>
+          <p id="status-note" class="status-note">点击己方棋子查看走法；暗子首次移动后自动翻开。</p>
+        </div>
+
+        <div class="card controls-grid">
+          <div class="field">
+            <span>对战模式</span>
+            <div class="segmented" role="group" aria-label="对战模式">
+              <button type="button" data-mode="ai" class="active">人机对战</button>
+              <button type="button" data-mode="pvp">双人同屏</button>
+            </div>
+          </div>
+          <div class="field" id="difficulty-row">
+            <span>AI 难度</span>
+            <div class="segmented" role="group" aria-label="AI 难度">
+              <button type="button" data-diff="easy">入门</button>
+              <button type="button" data-diff="normal" class="active">标准</button>
+              <button type="button" data-diff="hard">大师</button>
+            </div>
+          </div>
+          <label class="toggle-label">
+            <input id="opt-cross" type="checkbox" checked />
+            <span>揭开的士 / 相允许过河（主流揭棋规则）</span>
+          </label>
+          <div class="actions">
+            <button id="btn-undo" type="button">悔棋</button>
+            <button id="btn-hint" type="button">提示</button>
+            <button id="btn-restart" type="button" class="primary">新开一局</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="tracker-title">
+            <span>未揭开暗子池（记牌器）</span>
+            <span id="pool-summary">黑15 · 红15</span>
+          </h2>
+          <div id="pool-black" class="pool-row" aria-label="黑方未揭开暗子"></div>
+          <div id="pool-red" class="pool-row" aria-label="红方未揭开暗子"></div>
+        </div>
+
+        <div class="card">
+          <h2 class="tracker-title"><span>最近走法</span></h2>
+          <div id="history-list" class="history-list">尚未落子。</div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div id="rules-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+      <h2 id="rules-title">中国象棋 · 揭棋规则说明</h2>
+      <ul>
+        <li><strong>开局布子</strong>：红「帥」与黑「將」固定明子；其余 30 枚棋子各自打乱后背面朝上放在标准开局格上（暗子）。</li>
+        <li><strong>暗子走法</strong>：尚未翻开的暗子，第一步必须按<strong>当前初始格原本的棋子走法</strong>移动（如车位按车走、炮位按炮吃）。落子后立刻翻开显露真实身份。</li>
+        <li><strong>明子走法</strong>：揭开后按真实身份走棋；默认开启主流揭棋规则——<strong>翻开的士/仕与相/象允许过河走遍全盘</strong>（相/象仍遵循塞象眼，士/仕每次斜走一格）。</li>
+        <li><strong>暗吃规则</strong>：吃掉的棋子按明暗状态分别摆放在己方棋盘旁；暗吃的棋子保持背面朝上，<strong>点击自己吃掉的暗子可随时偷看</strong>（对局结束后全部自动翻开）。</li>
+        <li><strong>胜负判定</strong>：将死对方或困毙（对方无合法步可走）即获胜；同样禁止主动送将或将帅照面。</li>
+        <li><strong>公平 AI</strong>：人机对战 AI 只根据剩余未揭开暗子池的概率期望进行评估，<strong>不会偷看暗子真实身份</strong>。</li>
+      </ul>
+      <div style="text-align: right;">
+        <button id="btn-close-rules" type="button" class="primary">知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
