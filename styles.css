@@ -34,7 +34,7 @@ body {
 .app {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 18px 18px 36px;
+  padding: 12px 18px 24px;
 }
 
 .topbar {
@@ -42,7 +42,7 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 10px;
   flex-wrap: wrap;
 }
 
@@ -115,22 +115,22 @@ button.primary:hover:not(:disabled) {
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(320px, 600px) minmax(270px, 1fr);
-  gap: 20px;
+  grid-template-columns: minmax(320px, 500px) minmax(280px, 1fr);
+  gap: 18px;
   align-items: start;
 }
 
 .board-area {
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .capture-tray {
   display: flex;
   align-items: center;
   gap: 12px;
-  min-height: 54px;
-  padding: 8px 14px;
+  min-height: 46px;
+  padding: 6px 12px;
   border-radius: 14px;
   background: linear-gradient(180deg, #efe4d1, #e4d4ba);
   border: 1px solid #cbb797;
@@ -161,7 +161,8 @@ button.primary:hover:not(:disabled) {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  gap: 10px;
+  padding: 3px 0;
   min-height: 36px;
   flex: 1;
 }
@@ -181,9 +182,39 @@ button.primary:hover:not(:disabled) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: visible;
   box-shadow: 0 2px 5px rgba(48, 28, 11, 0.28);
   flex-shrink: 0;
   cursor: default;
+}
+
+.tray-glyph {
+  position: relative;
+  z-index: 1;
+  line-height: 1;
+}
+
+.tray-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  z-index: 2;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #2b2118;
+  color: #fff8ee;
+  border: 1.5px solid #f7ecd8;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+  pointer-events: none;
 }
 
 .tray-piece.face-up {
@@ -335,14 +366,14 @@ button.primary:hover:not(:disabled) {
 
 .side-panel {
   display: grid;
-  gap: 14px;
+  gap: 11px;
 }
 
 .card {
   background: var(--panel);
   border: 1px solid var(--panel-border);
   border-radius: 14px;
-  padding: 16px;
+  padding: 13px 15px;
   box-shadow: 0 6px 18px rgba(58, 38, 17, 0.06);
 }
 

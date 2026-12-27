@@ -76,7 +76,7 @@ let selected = null; // { r, c }
 let legalMoves = [];
 let hintMove = null;
 let flippedPieceId = null;
-let peekedIds = new Set(); // 本地偷看自己吃掉的暗子 ID
+let peekTray = { r: false, b: false }; // 己方暗吃堆整体展开偷看开关
 let aiThinking = false;
 let toastTimer = null;
 
@@ -486,6 +486,56 @@ function getPublicHiddenPool(stateObj, side) {
   return pool;
 }
 
+function groupByRealType(items, isPeeked) {
+  const counts = new Map();
+  for (const item of items) {
+    counts.set(item.realType, (counts.get(item.realType) ?? 0) + 1);
+  }
+  const order = [...PIECE_ORDER, 'K'];
+  const result = [];
+  for (const type of order) {
+    const count = counts.get(type) ?? 0;
+    if (count > 0) {
+      result.push({
+        kind: 'face-up',
+        side: items[0].side,
+        realType: type,
+        count,
+        isPeeked,
+      });
+    }
+  }
+  return result;
+}
+
+function groupCaptured(list, peekHidden, gameOver) {
+  if (list.length === 0) return [];
+  if (gameOver) {
+    return groupByRealType(list, false);
+  }
+
+  const revealed = list.filter((i) => !i.wasHidden);
+  const hidden = list.filter((i) => i.wasHidden);
+  const groups = [];
+
+  if (revealed.length > 0) {
+    groups.push(...groupByRealType(revealed, false));
+  }
+  if (hidden.length > 0) {
+    if (peekHidden) {
+      groups.push(...groupByRealType(hidden, true));
+    } else {
+      groups.push({
+        kind: 'face-down',
+        side: hidden[0].side,
+        count: hidden.length,
+        isPeeked: false,
+      });
+    }
+  }
+  return groups;
+}
+
 function renderCaptured(container, countEl, captorSide, list) {
   container.innerHTML = '';
   countEl.textContent = `${list.length} 子`;
@@ -500,42 +550,50 @@ function renderCaptured(container, countEl, captorSide, list) {
 
   const gameOver = state.status !== 'playing';
   const canPeek = captorSide === SIDE.RED || mode === 'pvp';
+  const isPeeking = Boolean(peekTray[captorSide]) && canPeek && !gameOver;
+  const groups = groupCaptured(list, isPeeking, gameOver);
 
-  for (const item of list) {
-    const isPeeked = peekedIds.has(item.id);
-    const showFace = !item.wasHidden || gameOver || isPeeked;
+  for (const g of groups) {
+    const interactive = !gameOver && canPeek && (g.kind === 'face-down' || g.isPeeked);
+    const node = document.createElement(interactive ? 'button' : 'div');
+    if (interactive) node.type = 'button';
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = [
+    node.className = [
       'tray-piece',
-      item.side,
-      showFace ? 'face-up' : 'face-down',
-      item.wasHidden && canPeek && !gameOver ? 'peekable' : '',
-      isPeeked && item.wasHidden && !gameOver ? 'peeked' : '',
+      g.side,
+      g.kind,
+      interactive ? 'peekable' : '',
+      g.isPeeked ? 'peeked' : '',
     ].filter(Boolean).join(' ');
 
-    if (showFace) {
-      btn.textContent = PIECE_LABELS[item.side][item.realType];
-      btn.title = item.wasHidden
-        ? (gameOver ? '对局结束已公开（原为暗吃）' : '已偷看（点击翻回背面）')
-        : '明吃';
+    if (g.kind === 'face-up') {
+      const label = document.createElement('span');
+      label.className = 'tray-glyph';
+      label.textContent = PIECE_LABELS[g.side][g.realType];
+      node.appendChild(label);
+      node.title = g.isPeeked
+        ? '已偷看的暗吃棋子（点击合回背面）'
+        : (gameOver ? '对局已结束公开' : `明吃 ×${g.count}`);
     } else {
-      btn.setAttribute('aria-label', item.side === SIDE.RED ? '红方暗吃棋子' : '黑方暗吃棋子');
-      btn.title = canPeek ? '暗吃棋子（点击偷看）' : '对方暗吃的棋子';
+      node.setAttribute('aria-label', `${g.side === SIDE.RED ? '红方' : '黑方'}暗吃棋子 ${g.count} 个`);
+      node.title = canPeek ? `暗吃棋子 ×${g.count}（点击偷看）` : `对方暗吃棋子 ×${g.count}`;
     }
 
-    if (item.wasHidden && canPeek && !gameOver) {
-      btn.addEventListener('click', () => {
-        if (peekedIds.has(item.id)) peekedIds.delete(item.id);
-        else peekedIds.add(item.id);
+    if (g.count > 1) {
+      const badge = document.createElement('span');
+      badge.className = 'tray-badge';
+      badge.textContent = String(g.count);
+      node.appendChild(badge);
+    }
+
+    if (interactive) {
+      node.addEventListener('click', () => {
+        peekTray[captorSide] = !peekTray[captorSide];
         renderSidebar();
       });
-    } else {
-      btn.disabled = true;
     }
 
-    container.appendChild(btn);
+    container.appendChild(node);
   }
 }
 
@@ -706,7 +764,7 @@ function restartGame() {
   legalMoves = [];
   hintMove = null;
   flippedPieceId = null;
-  peekedIds = new Set();
+  peekTray = { r: false, b: false };
   state = createInitialState({
     revealedAdvisorElephantCrossRiver: ui.optCross.checked,
   });
@@ -730,11 +788,8 @@ function handleUndo() {
   legalMoves = [];
   hintMove = null;
   flippedPieceId = null;
-  const stillCaptured = new Set([
-    ...state.captured.r.map((i) => i.id),
-    ...state.captured.b.map((i) => i.id),
-  ]);
-  peekedIds = new Set([...peekedIds].filter((id) => stillCaptured.has(id)));
+  if (!state.captured.r.some((i) => i.wasHidden)) peekTray.r = false;
+  if (!state.captured.b.some((i) => i.wasHidden)) peekTray.b = false;
   renderAll();
 }
 
