@@ -4,22 +4,10 @@
 
 **在线试玩：https://orbit.limingyue.cloud/jieqi/**
 
-## 运行效果
-
-<table>
-  <tr>
-    <th align="center">桌面端（横屏）</th>
-    <th align="center">移动端（竖屏）</th>
-  </tr>
-  <tr>
-    <td align="center" width="72%">
-      <img src="./docs/screenshot-desktop.png" alt="中国象棋 · 揭棋桌面端运行效果" width="100%" />
-    </td>
-    <td align="center" width="28%">
-      <img src="./docs/screenshot-mobile.png" alt="中国象棋 · 揭棋移动端运行效果" width="240" />
-    </td>
-  </tr>
-</table>
+<p>
+  <img src="./docs/screenshot-desktop.png" alt="中国象棋 · 揭棋桌面端运行效果" width="72%" />
+  <img src="./docs/screenshot-mobile.png" alt="中国象棋 · 揭棋移动端运行效果" width="21%" />
+</p>
 
 ## 核心特性
 
